@@ -43,7 +43,10 @@
       .replace(/[۰-۹]/g, (d) => '0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]);
 
   const phoneURL = (raw) => {
-    const p = normalizeDigits(raw).replace(/[\s()-]/g, '');
+    let p = normalizeDigits(raw).replace(/[\s()-]/g, '');
+    if (/^(9[0-9]{8}|11[0-9]{7})$/.test(p)) {
+      p = '0' + p;
+    }
     return /^\+?[0-9]{5,18}$/.test(p) ? `tel:${p}` : '';
   };
 
@@ -106,7 +109,6 @@
     if (hours > 0) return `بعد ${hours} ساعة${rest ? ` و${rest} دقيقة` : ''}`;
     return `بعد ${Math.max(1, rest)} دقيقة`;
   };
-
   function logTelemetry(source, raw, extra = {}) {
     try {
       const timeStr = state.lastRefresh ? fmtDate(state.lastRefresh) : 'الآن';
@@ -176,7 +178,7 @@
 
   async function fetchTab(tab) {
     const bust = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(CFG.SHEET_ID)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}&t=${bust}`;
+    const url = `https://google.com{encodeURIComponent(CFG.SHEET_ID)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}&t=${bust}`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), CFG.FETCH_TIMEOUT_MS);
     try {
@@ -231,10 +233,9 @@
   function getSettings(rows) {
     const out = { ...DEFAULT_SETTINGS };
     (rows || []).forEach((r) => {
-      const k = text(r.key);
-      if (k && r.value != null && String(r.value).trim() !== '') {
-        out[k] = String(r.value).trim();
-      }
+      const k = text(r.key || r.setting || r.name);
+      const v = text(r.value);
+      if (k) out[k] = v;
     });
     return out;
   }
@@ -267,27 +268,26 @@
     applySettings();
     renderAll();
   }
-
   function applySettings() {
     const s = state.settings;
     document.title = text(s.app_name, 'خدمات جيرود');
     if ($('app-name')) $('app-name').textContent = text(s.app_name, 'خدمات جيرود');
     if ($('welcome-message'))
-      $('welcome-message').textContent = text(s.welcome_message, 'أخبار وخدمات أهل جيرود، أولاً بأول');
+      $('welcome-message').textContent = text(s.welcome_message, 'دليلك اليومي لخدمات أهلنا في جيرود');
     if ($('install-title'))
       $('install-title').textContent = text(
         s.install_prompt_title,
-        'هل تريد إضافة خدمات جيرود إلى الشاشة الرئيسية؟'
+        'أضف خدمات جيرود إلى شاشتك الرئيسية'
       );
     if ($('install-copy'))
       $('install-copy').textContent = text(
         s.install_prompt_copy,
-        'افتح التطبيق بسرعة من شاشة هاتفك.'
+        'لتصل إلى مواعيد المياه والصيدليات بلمسة واحدة من شاشة هاتفك.'
       );
     if ($('install-accept'))
-      $('install-accept').textContent = text(s.install_prompt_add, 'إضافة إلى الشاشة الرئيسية');
+      $('install-accept').textContent = text(s.install_prompt_add, 'إضافة الآن');
     if ($('install-dismiss'))
-      $('install-dismiss').textContent = text(s.install_prompt_later, 'ليس الآن');
+      $('install-dismiss').textContent = text(s.install_prompt_later, 'لاحقاً');
     const logo = escapeURL(s.logo_url);
     if (logo && $('app-logo')) $('app-logo').src = logo;
     document.documentElement.style.setProperty('--primary', '#16a36a');
@@ -363,21 +363,17 @@
     const { r, epoch } = future[0];
     container.append(create('div', 'big-time', fmtRelative(epoch)), create('p', '', fmtDate(epoch)));
     if (text(r.note)) container.append(create('p', 'muted', text(r.note)));
+  }
 
-    const updated = safeDate(r.updated_at);
-    if (updated) {
-      const updatedEpoch = damascusDateToEpoch(updated);
-      const age = Date.now() - updatedEpoch;
-      const limit = Math.max(1, Number(state.settings.water_stale_hours) || 24) * 3600000;
-      if (age > limit) {
-        container.append(
-          create('p', 'warning', 'قد يكون موعد المياه قد تغيّر، يرجى التأكد من آخر تحديث.')
-        );
-      }
-      container.append(create('p', 'muted', `آخر تحديث: ${fmtDate(updatedEpoch)}`));
-    } else {
-      container.append(create('p', 'warning', 'وقت تحديث البيانات غير مسجل.'));
-    }
+  function getTodayDamascusStr() {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: CFG.TIME_ZONE }).format(new Date());
+  }
+
+  function isPharmacyToday(r) {
+    const d = safeDate(r.date);
+    if (!d) return false;
+    const rowDate = `${d.y}-${String(d.mo).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`;
+    return rowDate === getTodayDamascusStr();
   }
 
   function getPharmacyTimes(r) {
@@ -406,7 +402,7 @@
         'p',
         '',
         `${text(r.neighborhood, 'الحي غير محدد')} · ${
-          { day: 'نهاري', night: 'ليلي', '24h': '24 ساعة' }[text(r.shift_type).toLowerCase()] ||
+          { day: 'صباحي', night: 'ليلي', '24h': '24 ساعة' }[text(r.shift_type).toLowerCase()] ||
           'نوع المناوبة غير محدد'
         }`
       )
@@ -437,7 +433,7 @@
       text(r.longitude) !== ''
     ) {
       const a = create('a', 'small-link', 'الموقع');
-      a.href = `https://www.google.com/maps?q=${lat},${lon}`;
+      a.href = `https://google.com{lat},${lon}`;
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
       actions.append(a);
@@ -452,23 +448,19 @@
     const list = $('pharmacy-list');
     if (!list) return;
     const query = (searchEl?.value || '').trim().toLowerCase();
-    const type = typeEl?.value || 'all';
+    const type = typeEl?.value || 'day';
     const rows = state.pharmacyRows.filter((r) => {
+      if (!isPharmacyToday(r)) return false;
       const hay = [r.name, r.neighborhood, r.address].join(' ').toLowerCase();
-      return (
-        (!query || hay.includes(query)) &&
-        (type === 'all' ||
-          (type === 'now' ? pharmacyNow(r) : text(r.shift_type).toLowerCase() === type))
-      );
+      return (!query || hay.includes(query)) && text(r.shift_type).toLowerCase() === type;
     });
     list.replaceChildren();
     if (!rows.length) {
-      empty(list, 'لا توجد نتائج مطابقة.');
+      empty(list, 'لا توجد صيدليات مناوبة مسجلة لهذا اليوم بهذه الفترة.');
       return;
     }
     rows.forEach((r) => list.append(pharmacyCard(r)));
   }
-
   function renderEmergency(container) {
     if (!container) return;
     container.replaceChildren();
@@ -496,11 +488,8 @@
   }
 
   function evaluateAd(r, placement) {
-    if (!bool(r.active)) {
-      return { valid: false, reason: 'inactive' };
-    }
-    const rowPlace = text(r.placement);
-    if (placement && rowPlace && rowPlace !== placement) {
+    if (!bool(r.active)) return { valid: false, reason: 'inactive' };
+    if (placement && text(r.placement) && text(r.placement) !== placement) {
       return { valid: false, reason: 'placement_mismatch' };
     }
     const title = text(r.title);
@@ -532,7 +521,7 @@
     box.append(
       heading,
       create('p', '', 'أعلن عن نشاطك التجاري في خدمات جيرود.'),
-      create('span', 'ad-placeholder-action', 'اضغط هنا للتواصل وإضافة إعلانك ←')
+      create('span', 'ad-placeholder-action', 'اضغط هنا للتواصل وإضافة إعلانك')
     );
     return box;
   }
@@ -547,7 +536,7 @@
       const destUrl = escapeURL(r.destination_url);
       const wa = normalizeWhatsApp(state.settings.ads_whatsapp);
       const fallbackWaUrl = wa
-        ? `https://wa.me/${wa}?text=${encodeURIComponent(`مرحباً، أستفسر بخصوص إعلان: ${text(r.title, 'خدمات جيرود')}`)}`
+        ? `https://wa.me{wa}?text=${encodeURIComponent(`مرحباً، أستفسر بخصوص إعلان: ${text(r.title, 'خدمات جيرود')}`)}`
         : '';
 
       const a = create('a', 'ad-card');
@@ -641,11 +630,11 @@
     const homePh = $('home-pharmacies');
     if (homePh) {
       homePh.replaceChildren();
-      const today = state.pharmacyRows.filter(pharmacyNow).slice(0, 3);
-      if (!today.length) {
-        empty(homePh, 'لا توجد مناوبة مؤكدة حالياً بحسب البيانات المسجلة.');
+      const todayRows = state.pharmacyRows.filter(isPharmacyToday).slice(0, 4);
+      if (!todayRows.length) {
+        empty(homePh, 'لا توجد صيدليات مناوبة مسجلة لهذا اليوم.');
       } else {
-        today.forEach((r) => homePh.append(pharmacyCard(r)));
+        todayRows.forEach((r) => homePh.append(pharmacyCard(r)));
       }
     }
 
@@ -685,14 +674,7 @@
     }
 
     renderAds();
-
-    if ($('footer-status')) {
-      $('footer-status').textContent = state.lastRefresh
-        ? `آخر تحديث للبيانات: ${fmtDate(state.lastRefresh)}`
-        : 'لم يتم تحديث البيانات بعد';
-    }
   }
-
   function showView(name) {
     state.activeView = name;
     document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `${name}-view`));
@@ -710,7 +692,7 @@
 
   async function refresh({ silent = false } = {}) {
     if (!silent && $('status-bar')) {
-      $('status-bar').textContent = 'جارٍ تحديث المعلومات…';
+      $('status-bar').textContent = 'جارٍ جلب أحدث البيانات…';
     }
     try {
       const raw = await fetchAll();
@@ -731,9 +713,6 @@
         validateAndApply(raw, 'Google Sheets (Live)');
       } else {
         state.dataSource = 'Google Sheets (Unchanged)';
-        if ($('footer-status')) {
-          $('footer-status').textContent = `آخر تحديث للبيانات: ${fmtDate(state.lastRefresh)}`;
-        }
       }
 
       const rejectedAds = (raw.Ads || [])
@@ -744,13 +723,13 @@
       logTelemetry(state.dataSource, raw, { rejectedAds });
 
       if ($('status-bar')) {
-        $('status-bar').textContent = silent ? '' : 'تم تحديث المعلومات بنجاح';
+        $('status-bar').textContent = silent ? '' : 'تم التحديث بنجاح';
         if (!silent) {
           setTimeout(() => {
-            if ($('status-bar')?.textContent === 'تم تحديث المعلومات بنجاح') {
+            if ($('status-bar')?.textContent === 'تم التحديث بنجاح') {
               $('status-bar').textContent = '';
             }
-          }, 3500);
+          }, 2500);
         }
       }
       trackVisit();
@@ -774,7 +753,7 @@
 
       if ($('status-bar')) {
         $('status-bar').textContent = Object.keys(state.data).length
-          ? `تعذر التحديث المباشر (${state.lastError})؛ تظهر آخر بيانات محفوظة.`
+          ? `تعذر التحديث المباشر؛ تظهر آخر بيانات محفوظة.`
           : `تعذر تحميل البيانات: ${state.lastError}`;
       }
       logTelemetry('Error / Fallback', state.data, { error: state.lastError });
@@ -835,20 +814,23 @@
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       state.deferredInstall = e;
+      window.__jyrDeferredInstall = e;
     });
     window.addEventListener('appinstalled', () => {
       state.deferredInstall = null;
+      window.__jyrDeferredInstall = null;
       localStorage.setItem('jeroud-installed', '1');
       dialog.close();
       if ($('install-settings')) $('install-settings').textContent = 'تمت إضافة التطبيق';
     });
     $('install-accept')?.addEventListener('click', async () => {
-      if (state.deferredInstall) {
-        const prompt = state.deferredInstall;
+      const promptEvent = state.deferredInstall || window.__jyrDeferredInstall;
+      if (promptEvent) {
         state.deferredInstall = null;
+        window.__jyrDeferredInstall = null;
         dialog.close();
-        await prompt.prompt();
-        const result = await prompt.userChoice;
+        await promptEvent.prompt();
+        const result = await promptEvent.userChoice;
         if (result?.outcome === 'accepted') localStorage.setItem('jeroud-installed', '1');
         return;
       }
@@ -859,20 +841,20 @@
       let items = [];
       if (/iphone|ipad|ipod/i.test(ua)) {
         items = [
-          'اضغط زر المشاركة في Safari.',
+          'اضغط زر المشاركة أسفل الشاشة.',
           'اختر «إضافة إلى الشاشة الرئيسية».',
           'اضغط «إضافة» للتأكيد.'
         ];
       } else if (/android/i.test(ua)) {
         items = [
-          'افتح قائمة Chrome (⋮) أعلى المتصفح.',
+          'افتح قائمة المتصفح (⋮) في الأعلى.',
           'اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».',
-          'اتبع رسالة التأكيد التي تظهر.'
+          'اضغط «تثبيت» للتأكيد.'
         ];
       } else {
         items = [
           'افتح قائمة المتصفح (⋮) بجانب شريط العنوان.',
-          'اختر «تثبيت خدمات جيرود» أو «Install app».',
+          'اختر «تثبيت خدمات جيرود».',
           'أكد التثبيت في النافذة التي تظهر.'
         ];
       }
@@ -882,23 +864,24 @@
         steps.append(li);
       });
       steps.hidden = false;
-      if ($('install-copy')) {
-        $('install-copy').textContent =
-          'اتبع الخطوات التالية حسب نوع جهازك. إذا لم يظهر خيار التثبيت، جرّب Chrome أو حدّث الصفحة بعد قليل.';
-      }
     });
     $('install-dismiss')?.addEventListener('click', () => dialog.close());
-    $('install-settings')?.addEventListener('click', () => {
+    $('install-settings')?.addEventListener('click', async () => {
+      const promptEvent = state.deferredInstall || window.__jyrDeferredInstall;
+      if (promptEvent) {
+        state.deferredInstall = null;
+        window.__jyrDeferredInstall = null;
+        await promptEvent.prompt();
+        const result = await promptEvent.userChoice;
+        if (result?.outcome === 'accepted') localStorage.setItem('jeroud-installed', '1');
+        return;
+      }
       if (!dialog.open) {
         if ($('install-steps')) $('install-steps').hidden = true;
-        if ($('install-copy')) {
-          $('install-copy').textContent = 'أضف التطبيق إلى الشاشة الرئيسية للوصول إليه بسرعة.';
-        }
         dialog.showModal();
       }
     });
   }
-
   function setupTheme() {
     const select = $('theme-select');
     if (!select) return;
@@ -942,7 +925,7 @@
         const wa = normalizeWhatsApp(state.settings.ads_whatsapp);
         if (wa) {
           window.open(
-            `https://wa.me/${wa}?text=${encodeURIComponent('مرحباً، أريد الإعلان في تطبيق خدمات جيرود.')}`,
+            `https://wa.me{wa}?text=${encodeURIComponent('مرحباً، أريد الإعلان في تطبيق خدمات جيرود.')}`,
             '_blank',
             'noopener'
           );
@@ -980,7 +963,9 @@
     $('clear-cache')?.addEventListener('click', () => {
       localStorage.removeItem(CFG.CACHE_KEY);
       state.data = {};
-      if ($('status-bar')) $('status-bar').textContent = 'تم مسح البيانات المحفوظة. جارٍ التحديث…';
+      if ($('status-bar')) {
+        $('status-bar').textContent = 'تم مسح البيانات المحفوظة، جارٍ التحديث…';
+      }
       refresh({ silent: false });
     });
   }
@@ -1059,249 +1044,157 @@
     }
   });
 })();
-
 (() => {
   'use strict';
-
-  const jyr_ui_injectStyles = () => {
-    if (document.getElementById('jyr_ui_styles')) return;
-    const style = document.createElement('style');
-    style.id = 'jyr_ui_styles';
-    style.textContent = `
-      .ad-slot, .ad-card, .ad-placeholder, #home-ad, #home-inline-ad, #water-ad, #pharmacy-ad, #footer-ad, [data-subview="ads"], #ads-subview {
-        display: none !important;
-        visibility: hidden !important;
-      }
-      .more-links {
-        grid-template-columns: repeat(3, 1fr) !important;
-      }
-      @media (max-width: 420px) {
-        .more-links {
-          grid-template-columns: 1fr !important;
-        }
-      }
-      .jyr_ui_overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 99999;
-        background: rgba(15, 28, 21, 0.62);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 16px;
-        animation: jyr_ui_fadeIn 0.25s ease;
-      }
-      .jyr_ui_modal {
-        background: var(--surface, #ffffff);
-        color: var(--text, #163024);
-        border: 1px solid var(--line, rgba(24, 78, 50, 0.14));
-        border-radius: 24px;
-        width: 100%;
-        max-width: 410px;
-        padding: 24px;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
-        direction: rtl;
-        text-align: right;
-      }
-      .jyr_ui_modal_header {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 12px;
-      }
-      .jyr_ui_modal_icon {
-        width: 42px;
-        height: 42px;
-        border-radius: 14px;
-        background: rgba(22, 163, 106, 0.12);
-        color: var(--primary, #16a36a);
-        display: grid;
-        place-items: center;
-        flex-shrink: 0;
-      }
-      .jyr_ui_modal h2 {
-        margin: 0;
-        font-size: 18.5px;
-        font-weight: 750;
-        line-height: 1.4;
-      }
-      .jyr_ui_modal p {
-        margin: 0 0 16px;
-        font-size: 14px;
-        line-height: 1.65;
-        color: var(--muted, #5b7366);
-      }
-      .jyr_ui_select {
-        width: 100%;
-        min-height: 48px;
-        border: 1.5px solid var(--line, rgba(24, 78, 50, 0.2));
-        background: var(--bg, #eef7f1);
-        color: var(--text, #163024);
-        border-radius: 14px;
-        padding: 10px 14px;
-        font-size: 15px;
-        font-weight: 600;
-        margin-bottom: 18px;
-        outline: none;
-      }
-      .jyr_ui_select:focus {
-        border-color: var(--primary, #16a36a);
-      }
-      .jyr_ui_steps {
-        background: var(--bg, #eef7f1);
-        border: 1px solid var(--line, rgba(24, 78, 50, 0.12));
-        border-radius: 16px;
-        padding: 14px 16px;
-        margin-bottom: 18px;
-        font-size: 13.5px;
-        line-height: 1.7;
-      }
-      .jyr_ui_steps_title {
-        font-weight: 700;
-        color: var(--text, #163024);
-        margin-bottom: 6px;
-        display: block;
-      }
-      .jyr_ui_steps ol {
-        margin: 0;
-        padding-right: 18px;
-        color: var(--muted, #5b7366);
-      }
-      .jyr_ui_actions {
-        display: grid;
-        gap: 10px;
-      }
-      .jyr_ui_btn_primary {
-        min-height: 46px;
-        border: none;
-        border-radius: 14px;
-        background: linear-gradient(135deg, #19b374, #128c5a);
-        color: #ffffff;
-        font-size: 14.5px;
-        font-weight: 700;
-        cursor: pointer;
-        box-shadow: 0 8px 20px rgba(22, 163, 106, 0.26);
-      }
-      .jyr_ui_btn_secondary {
-        min-height: 44px;
-        border: 1px solid var(--line, rgba(24, 78, 50, 0.18));
-        border-radius: 14px;
-        background: transparent;
-        color: var(--muted, #5b7366);
-        font-size: 14px;
-        font-weight: 600;
-        cursor: pointer;
-      }
-      @keyframes jyr_ui_fadeIn {
-        from { opacity: 0; transform: scale(0.97); }
-        to { opacity: 1; transform: scale(1); }
-      }
-    `;
-    document.head.appendChild(style);
+  const jyr_ui_KEYS = {
+    neighborhood: 'jyr_ui_neighborhood',
+    installDismissed: 'jyr_ui_install_dismissed'
   };
 
-  const jyr_ui_showInstallModal = () => {
-    const isStandalone =
-      window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    if (isStandalone) return;
-    if (localStorage.getItem('jyr_ui_install_dismissed') === '1') return;
-    if (document.getElementById('jyr_ui_install_overlay')) return;
+  let jyr_ui_deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    jyr_ui_deferredPrompt = e;
+    window.__jyrDeferredInstall = e;
+  });
 
-    const ua = navigator.userAgent || '';
-    const isIOS = /iphone|ipad|ipod/i.test(ua);
-    const stepsHtml = isIOS
-      ? `<span class="jyr_ui_steps_title">طريقة التثبيت على أجهزة آيفون (Safari):</span>
-         <ol>
-           <li>اضغط على زر <strong>المشاركة</strong> في شريط المتصفح بالأسفل.</li>
-           <li>اختر <strong>«إضافة إلى الشاشة الرئيسية»</strong>.</li>
-           <li>اضغط <strong>«إضافة»</strong> في الأعلى.</li>
-         </ol>`
-      : `<span class="jyr_ui_steps_title">طريقة التثبيت على أجهزة أندرويد (Chrome):</span>
-         <ol>
-           <li>اضغط على قائمة النقاط الثلاث <strong>(⋮)</strong> في أعلى المتصفح.</li>
-           <li>اختر <strong>«تثبيت التطبيق»</strong> أو <strong>«إضافة إلى الشاشة الرئيسية»</strong>.</li>
-           <li>أكد الإضافة ليظهر التطبيق بين برامجك.</li>
-         </ol>`;
+  function jyr_ui_isStandalone() {
+    return (
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true ||
+      localStorage.getItem('jeroud-installed') === '1'
+    );
+  }
+
+  function jyr_ui_showInstallModal() {
+    if (jyr_ui_isStandalone()) return;
+    if (localStorage.getItem(jyr_ui_KEYS.installDismissed) === '1') return;
+    if (document.getElementById('jyr_ui_install_modal')) return;
 
     const overlay = document.createElement('div');
-    overlay.id = 'jyr_ui_install_overlay';
-    overlay.className = 'jyr_ui_overlay';
-    overlay.innerHTML = `
-      <div class="jyr_ui_modal" role="dialog" aria-modal="true" aria-labelledby="jyr_ui_inst_title">
-        <div class="jyr_ui_modal_header">
-          <div class="jyr_ui_modal_icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
-              <line x1="12" y1="18" x2="12.01" y2="18"></line>
-            </svg>
-          </div>
-          <h2 id="jyr_ui_inst_title">ثبّت التطبيق على شاشتك الرئيسية</h2>
-        </div>
-        <p>حتى تبقى مواعيد المياه والصيدليات المناوبة في جيرود أمامك بلمسة واحدة دون الحاجة لفتح المتصفح كل مرة.</p>
-        <div class="jyr_ui_steps">${stepsHtml}</div>
-        <div class="jyr_ui_actions">
-          <button type="button" id="jyr_ui_install_close" class="jyr_ui_btn_primary">فهمت، شكراً</button>
-          <button type="button" id="jyr_ui_install_later" class="jyr_ui_btn_secondary">لاحقاً</button>
-        </div>
-      </div>
+    overlay.id = 'jyr_ui_install_modal';
+    overlay.className = 'jyr_ui_modal_overlay';
+
+    const box = document.createElement('div');
+    box.className = 'jyr_ui_modal_box';
+
+    const header = document.createElement('div');
+    header.className = 'jyr_ui_modal_header';
+    header.innerHTML = `
+      <svg class="jyr_ui_svg" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+        <line x1="12" y1="18" x2="12.01" y2="18"></line>
+      </svg>
+      <h2>ثبّت التطبيق على شاشة هاتفك</h2>
     `;
 
-    document.body.appendChild(overlay);
+    const desc = document.createElement('p');
+    desc.className = 'jyr_ui_modal_desc';
+    desc.textContent = 'أضف «خدمات جيرود» إلى شاشتك الرئيسية لتصل إلى مواعيد المياه والصيدليات بلمسة واحدة كأي تطبيق على هاتفك.';
 
-    const dismissInstall = () => {
-      localStorage.setItem('jyr_ui_install_dismissed', '1');
+    const guide = document.createElement('div');
+    guide.className = 'jyr_ui_install_guide';
+    guide.hidden = true;
+
+    const actions = document.createElement('div');
+    actions.className = 'jyr_ui_modal_actions';
+
+    const installBtn = document.createElement('button');
+    installBtn.type = 'button';
+    installBtn.className = 'primary-button';
+    installBtn.textContent = 'إضافة إلى الشاشة الرئيسية الآن';
+
+    const dismissBtn = document.createElement('button');
+    dismissBtn.type = 'button';
+    dismissBtn.className = 'secondary-button';
+    dismissBtn.textContent = 'لاحقاً';
+
+    installBtn.addEventListener('click', async () => {
+      const promptObj = jyr_ui_deferredPrompt || window.__jyrDeferredInstall;
+      if (promptObj) {
+        jyr_ui_deferredPrompt = null;
+        window.__jyrDeferredInstall = null;
+        try {
+          await promptObj.prompt();
+          const choice = await promptObj.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            localStorage.setItem('jeroud-installed', '1');
+            localStorage.setItem(jyr_ui_KEYS.installDismissed, '1');
+            overlay.remove();
+            return;
+          }
+        } catch {}
+      }
+
+      const ua = navigator.userAgent;
+      if (/iphone|ipad|ipod/i.test(ua)) {
+        guide.innerHTML = '<strong>طريقة الإضافة على آيفون (Safari):</strong><br>1. اضغط على زر المشاركة (المربع ذو السهم للأعلى) أسفل المتصفح.<br>2. اختر <strong>«إضافة إلى الشاشة الرئيسية»</strong> ثم اضغط <strong>«إضافة»</strong>.';
+      } else {
+        guide.innerHTML = '<strong>طريقة الإضافة على أندرويد (Chrome):</strong><br>1. اضغط على النقاط الثلاث (⋮) في زاوية المتصفح.<br>2. اختر <strong>«تثبيت التطبيق»</strong> أو <strong>«إضافة إلى الشاشة الرئيسية»</strong>.';
+      }
+      guide.hidden = false;
+      installBtn.style.display = 'none';
+      dismissBtn.textContent = 'فهمت';
+    });
+
+    dismissBtn.addEventListener('click', () => {
+      localStorage.setItem(jyr_ui_KEYS.installDismissed, '1');
       overlay.remove();
-    };
+    });
 
-    document.getElementById('jyr_ui_install_close')?.addEventListener('click', dismissInstall);
-    document.getElementById('jyr_ui_install_later')?.addEventListener('click', dismissInstall);
-  };
+    actions.append(installBtn, dismissBtn);
+    box.append(header, desc, guide, actions);
+    overlay.append(box);
+    document.body.append(overlay);
+  }
 
-  const jyr_ui_showNeighborhoodModal = (optionsList) => {
-    if (document.getElementById('jyr_ui_nb_overlay')) return;
+  function jyr_ui_showNeighborhoodModal(optionsList) {
+    if (document.getElementById('jyr_ui_neighborhood_modal')) return;
 
     const overlay = document.createElement('div');
-    overlay.id = 'jyr_ui_nb_overlay';
-    overlay.className = 'jyr_ui_overlay';
+    overlay.id = 'jyr_ui_neighborhood_modal';
+    overlay.className = 'jyr_ui_modal_overlay';
 
-    const optionsHtml = optionsList
-      .map((opt) => `<option value="${opt.value}">${opt.text}</option>`)
-      .join('');
+    const box = document.createElement('div');
+    box.className = 'jyr_ui_modal_box';
 
-    overlay.innerHTML = `
-      <div class="jyr_ui_modal" role="dialog" aria-modal="true" aria-labelledby="jyr_ui_nb_title">
-        <div class="jyr_ui_modal_header">
-          <div class="jyr_ui_modal_icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-              <circle cx="12" cy="10" r="3"></circle>
-            </svg>
-          </div>
-          <h2 id="jyr_ui_nb_title">حياك الله في دليل خدمات جيرود</h2>
-        </div>
-        <p>اختر حيك السكني في مدينة جيرود لنعرض لك مواعيد المياه والخدمات الخاصة بمنطقتك مباشرة:</p>
-        <select id="jyr_ui_nb_select" class="jyr_ui_select" aria-label="اختر حيك في جيرود">
-          ${optionsHtml}
-        </select>
-        <div class="jyr_ui_actions">
-          <button type="button" id="jyr_ui_nb_confirm" class="jyr_ui_btn_primary">حفظ الحي والمتابعة</button>
-        </div>
-      </div>
+    const header = document.createElement('div');
+    header.className = 'jyr_ui_modal_header';
+    header.innerHTML = `
+      <svg class="jyr_ui_svg" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+        <circle cx="12" cy="10" r="3"></circle>
+      </svg>
+      <h2>أهلاً بك في خدمات جيرود</h2>
     `;
 
-    document.body.appendChild(overlay);
+    const desc = document.createElement('p');
+    desc.className = 'jyr_ui_modal_desc';
+    desc.textContent = 'اختر حيك السكني في جيرود لنعرض لك مواعيد المياه والخدمات الخاصة بحيك مباشرة:';
 
-    document.getElementById('jyr_ui_nb_confirm')?.addEventListener('click', () => {
-      const customSelect = document.getElementById('jyr_ui_nb_select');
-      const chosen = customSelect ? customSelect.value : '';
+    const select = document.createElement('select');
+    select.id = 'jyr_ui_neighborhood_select';
+    select.className = 'field';
+    optionsList.forEach((opt) => {
+      const o = document.createElement('option');
+      o.value = opt.value;
+      o.textContent = opt.text;
+      select.append(o);
+    });
+
+    const actions = document.createElement('div');
+    actions.className = 'jyr_ui_modal_actions';
+
+    const confirmBtn = document.createElement('button');
+    confirmBtn.type = 'button';
+    confirmBtn.className = 'primary-button';
+    confirmBtn.textContent = 'اعتماد الحي';
+
+    confirmBtn.addEventListener('click', () => {
+      const chosen = select.value;
       if (chosen) {
-        localStorage.setItem('jyr_ui_neighborhood', chosen);
-        const origSelect =
-          document.getElementById('home-neighborhood') ||
-          document.getElementById('water-neighborhood') ||
-          document.getElementById('settings-neighborhood');
+        localStorage.setItem(jyr_ui_KEYS.neighborhood, chosen);
+        const origSelect = document.getElementById('home-neighborhood');
         if (origSelect) {
           origSelect.value = chosen;
           origSelect.dispatchEvent(new Event('change', { bubbles: true }));
@@ -1310,26 +1203,24 @@
       overlay.remove();
       setTimeout(jyr_ui_showInstallModal, 250);
     });
-  };
 
-  const jyr_ui_initOnboarding = () => {
-    jyr_ui_injectStyles();
+    actions.append(confirmBtn);
+    box.append(header, desc, select, actions);
+    overlay.append(box);
+    document.body.append(overlay);
+  }
 
-    const savedNb = localStorage.getItem('jyr_ui_neighborhood');
-    if (savedNb) {
-      jyr_ui_showInstallModal();
+  function jyr_ui_bootOnboarding() {
+    const savedNeighborhood = localStorage.getItem(jyr_ui_KEYS.neighborhood);
+    if (savedNeighborhood) {
+      setTimeout(jyr_ui_showInstallModal, 600);
       return;
     }
 
     let attempts = 0;
-    const maxAttempts = 60;
     const poller = setInterval(() => {
       attempts++;
-      const origSelect =
-        document.getElementById('home-neighborhood') ||
-        document.getElementById('water-neighborhood') ||
-        document.getElementById('settings-neighborhood');
-
+      const origSelect = document.getElementById('home-neighborhood');
       if (origSelect && origSelect.options && origSelect.options.length > 0) {
         clearInterval(poller);
         const opts = Array.from(origSelect.options).map((o) => ({
@@ -1337,16 +1228,15 @@
           text: o.textContent
         }));
         jyr_ui_showNeighborhoodModal(opts);
-      } else if (attempts >= maxAttempts) {
+      } else if (attempts >= 40) {
         clearInterval(poller);
-        jyr_ui_showInstallModal();
       }
-    }, 250);
-  };
+    }, 300);
+  }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', jyr_ui_initOnboarding);
+    document.addEventListener('DOMContentLoaded', jyr_ui_bootOnboarding);
   } else {
-    jyr_ui_initOnboarding();
+    jyr_ui_bootOnboarding();
   }
 })();
