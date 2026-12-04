@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_VERSION = 'jeroud-shell-v11';
+const CACHE_VERSION = 'jeroud-shell-v12';
 const SHELL = [
   './',
   './index.html',
@@ -55,7 +55,7 @@ self.addEventListener('fetch', (event) => {
         if (request.mode === 'navigate') {
           return (
             (await cache.match('./index.html')) ||
-            new Response('يبدو أنك غير متصل بالإنترنت حالياً، يرجى التحقق من الشبكة والمحاولة مجدداً.', {
+            new Response('يبدو أنك غير متصل بالإنترنت حالياً. تحقق من الشبكة ثم حاول مجدداً.', {
               status: 503,
               headers: { 'Content-Type': 'text/plain;charset=utf-8' }
             })
