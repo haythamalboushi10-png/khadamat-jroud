@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F4F9F6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="description" content="دليل الخدمات اليومية لأهالي مدينة جيرود">
+  <meta name="color-scheme" content="light dark">
+  <title>خدمات جيرود</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
+  <header class="app-header">
+    <a class="brand" href="#home" data-nav="home" aria-label="العودة إلى الرئيسية">
+      <img id="app-logo" src="icons/icon.svg" width="40" height="40" alt="">
+      <h1 id="app-name">خدمات جيرود</h1>
+    </a>
+    <div class="header-actions">
+    <button class="icon-button round" id="header-theme-toggle" type="button" aria-label="تفعيل الوضع الليلي" title="تغيير المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg></button>
+    <button class="icon-button round" id="refresh-button" type="button" aria-label="تحديث البيانات" title="تحديث البيانات"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6"/><path d="M4 12l2 6a7 7 0 0 0 12.4-3"/></svg></button>
+    </div>
+  </header>
+  <div class="neighborhood-banner"><span>حيّك</span><strong id="home-nb-name"></strong><button type="button" class="chip" data-change-nb>تغيير الحي</button></div>
+  <div id="status-bar" class="status-bar" role="status" aria-live="polite"></div>
+  <main id="main" tabindex="-1">
+    <section id="home-view" class="view active" aria-label="الرئيسية">
+      <p id="welcome-message" class="hero-line">دليلك اليومي لخدمات أهل جيرود</p>
+      <div id="home-ad" class="ad-slot"></div>
+      <section id="home-water-panel" class="panel" aria-labelledby="water-home-title">
+        <div class="panel-heading">
+          <h3 id="water-home-title" class="jyr_ui_heading_with_icon">
+            <svg class="jyr_ui_svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            </svg>
+            <span>موعد المياه</span>
+          </h3>
+        </div>
+        <div id="home-water" class="compact-info">
+          <div class="skeleton-loader" aria-label="جارٍ تحميل موعد المياه"><span></span><span></span><span></span></div>
+        </div>
+      </section>
+      <section id="home-pharmacy-panel" class="panel" aria-labelledby="pharmacy-home-title">
+        <div class="panel-heading">
+          <h3 id="pharmacy-home-title" class="jyr_ui_heading_with_icon">
+            <svg class="jyr_ui_svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 6v12"/>
+              <path d="M6 12h12"/>
+              <rect x="3" y="3" width="18" height="18" rx="4"/>
+            </svg>
+            <span>الصيدليات المناوبة</span>
+          </h3>
+          <a href="#pharmacies" data-nav="pharmacies">عرض الكل</a>
+        </div>
+        <div id="home-pharmacies" class="list"></div>
+      </section>
+      <section id="home-emergency-panel" class="panel" aria-labelledby="emergency-home-title">
+        <div class="panel-heading">
+          <h3 id="emergency-home-title" class="jyr_ui_heading_with_icon">
+            <svg class="jyr_ui_svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+            <span>أرقام مهمة</span>
+          </h3>
+          <a href="#more" data-nav="more">المزيد</a>
+        </div>
+        <div id="home-emergency" class="quick-contacts"></div>
+      </section>
+      <div id="home-inline-ad" class="ad-slot"></div>
+    </section>
+
+    <section id="water-view" class="view" aria-labelledby="water-heading">
+      <h2 id="water-heading" class="section-title">المياه</h2>
+      <section class="panel">
+        <div id="water-detail" class="compact-info"></div>
+      </section>
+      <div id="water-ad" class="ad-slot"></div>
+    </section>
+
+    <section id="pharmacies-view" class="view" aria-labelledby="pharmacies-heading">
+      <h2 id="pharmacies-heading" class="section-title">الصيدليات</h2>
+      <div class="filter-row">
+        <input id="pharmacy-search" class="field" type="search" placeholder="ابحث باسم الصيدلية أو الحي" aria-label="البحث في الصيدليات">
+      </div>
+      <div id="pharmacy-controls" class="pharmacy-controls"></div>
+      <div id="pharmacy-list" class="list"></div>
+      <div id="pharmacy-ad" class="ad-slot"></div>
+    </section>
+
+    <section id="more-view" class="view" aria-labelledby="more-heading">
+      <h2 id="more-heading" class="section-title">الطوارئ والإعدادات</h2>
+      <nav class="more-links" aria-label="أقسام إضافية">
+        <button data-subview="emergency" type="button">الطوارئ والأرقام المهمة</button>
+        <button data-subview="ads" type="button">الإعلانات</button>
+        <button data-subview="settings" type="button">الإعدادات</button>
+        <button data-subview="about" type="button">حول التطبيق</button>
+      </nav>
+      <section id="emergency-subview" class="subview">
+        <h3>الطوارئ والأرقام المهمة</h3>
+        <label class="sr-only" for="emergency-search">ابحث عن جهة أو خدمة</label>
+        <input id="emergency-search" class="field emergency-search" type="search" placeholder="ابحث عن جهة أو خدمة">
+        <div id="emergency-list" class="list"></div>
+      </section>
+      <section id="ads-subview" class="subview">
+        <h3>الإعلانات</h3>
+        <div id="footer-ad" class="ad-slot"></div>
+        <div id="ads-list" class="list"></div>
+      </section>
+      <section id="settings-subview" class="subview">
+        <h3>الإعدادات</h3>
+        <div class="panel settings-panel">
+          <label for="theme-select">المظهر</label>
+          <select id="theme-select" class="field">
+            <option value="light" selected>فاتح</option>
+            <option value="dark">داكن</option>
+            <option value="system">حسب الجهاز</option>
+          </select>
+          <button id="install-settings" class="secondary-button" type="button">إضافة التطبيق للشاشة الرئيسية</button>
+          <button id="clear-cache" class="secondary-button" type="button">تحديث وإصلاح البيانات</button>
+        </div>
+      </section>
+      <section id="about-subview" class="subview">
+        <h3>حول التطبيق</h3>
+        <div class="panel">
+          <p>دليل خدمي بسيط يجمع مواعيد المياه، الصيدليات المناوبة، وأهم الأرقام لأهالي مدينة جيرود.</p>
+          <p class="muted">نحرص على تحديث البيانات باستمرار، ويُرجى التأكد مباشرة في الحالات الطارئة.</p>
+        </div>
+      </section>
+    </section>
+  </main>
+  <footer class="app-footer">
+    <div id="footer-status" class="muted"></div>
+    <p>برمجة وتطوير هيثم البوشي</p>
+  </footer>
+  <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+    <button class="nav-item" data-nav="water" type="button" aria-label="المياه">
+      <span class="nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+      </span>
+      <span>المياه</span>
+    </button>
+    <button class="nav-item" data-nav="pharmacies" type="button" aria-label="الصيدليات">
+      <span class="nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12"/><path d="M6 12h12"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>
+      </span>
+      <span>الصيدليات</span>
+    </button>
+    <button class="nav-item" data-nav="more" type="button" aria-label="الطوارئ والإعدادات">
+      <span class="nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 12.84 12.84 0 0 0 .45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      </span>
+      <span>الطوارئ والإعدادات</span>
+    </button>
+  </nav>
+  <dialog id="install-dialog" class="dialog">
+    <div class="dialog-content">
+      <h2 id="install-title">أضف خدمات جيرود إلى شاشتك الرئيسية</h2>
+      <p id="install-copy">لتصل إلى مواعيد المياه والصيدليات بلمسة واحدة دون فتح المتصفح.</p>
+      <ol id="install-steps" hidden>
+        <li>اضغط على زر المشاركة في Safari.</li>
+        <li>اختر «إضافة إلى الشاشة الرئيسية».</li>
+      </ol>
+      <div class="dialog-actions">
+        <button id="install-accept" class="primary-button" type="button">إضافة إلى الشاشة الرئيسية</button>
+        <button id="install-dismiss" class="secondary-button" type="button">لاحقاً</button>
+      </div>
+    </div>
+  </dialog>
+  <div id="update-banner" class="update-banner" hidden>
+    <span>تتوفر نسخة محدّثة من التطبيق</span>
+    <button id="update-button" type="button">تحديث الآن</button>
+  </div>
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
