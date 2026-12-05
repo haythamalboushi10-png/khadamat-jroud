@@ -276,7 +276,7 @@
     document.title = text(s.app_name, 'خدمات جيرود');
     if ($('app-name')) $('app-name').textContent = text(s.app_name, 'خدمات جيرود');
     if ($('welcome-message'))
-      $('welcome-message').textContent = text(s.welcome_message, 'دور المي والصيدليات المناوبة في جيرود...');
+      $('welcome-message').textContent = text(s.welcome_message, 'دور المي والصيدليات المناوبة في جيرود');
     if ($('install-title'))
       $('install-title').textContent = text(
         s.install_prompt_title,
