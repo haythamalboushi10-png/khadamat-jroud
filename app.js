@@ -276,7 +276,7 @@
     document.title = text(s.app_name, 'خدمات جيرود');
     if ($('app-name')) $('app-name').textContent = text(s.app_name, 'خدمات جيرود');
     if ($('welcome-message'))
-      $('welcome-message').textContent = text(s.welcome_message, 'أخبار وخدمات أهل جيرود، أولاً بأول');
+      $('welcome-message').textContent = text(s.welcome_message, 'دور المي والصيدليات المناوبة في جيرود...');
     if ($('install-title'))
       $('install-title').textContent = text(
         s.install_prompt_title,
@@ -340,7 +340,7 @@
     const card = create('div', 'nb-card');
     const input = create('input', 'field');
     input.type = 'search';
-    input.placeholder = 'اكتب اسم حارتك أو حيك...';
+    input.placeholder = 'اكتب اسم حيك...';
     input.setAttribute('aria-label', 'ابحث عن حيك');
     input.autocomplete = 'off';
     const list = create('div', 'nb-list');
@@ -415,7 +415,7 @@
           'muted',
           parsedRows.length
             ? 'لا يوجد موعد قادم مسجل حالياً.'
-            : 'لا توجد بيانات مياه مسجلة لهذا الحي.'
+            : 'لسا ما تحدد دور المي لهاد الحي.'
         )
       );
       return;
@@ -424,7 +424,7 @@
     const { r, epoch } = future[0];
     container.append(create('div', 'big-time', fmtRelative(epoch)), create('p', 'water-date', fmtDate(epoch)));
     if (text(r.note)) container.append(create('p', 'muted', text(r.note)));
-    const share = create('a', 'small-link share-link', 'مشاركة واتساب');
+    const share = create('a', 'small-link share-link', 'مشاركة عبر واتساب');
     share.href = `https://wa.me/?text=${encodeURIComponent(`موعد المياه في حي ${target}: ${fmtRelative(epoch)}، ${fmtDate(epoch)}. خدمات جيرود`)}`;
     share.target = '_blank'; share.rel = 'noopener noreferrer';
     container.append(share);
