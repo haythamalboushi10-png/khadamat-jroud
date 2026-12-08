@@ -180,7 +180,8 @@
           field = '';
         } else if (c === '
 ') {
-          row.push(field.replace(/$/, ''));
+          row.push(field.replace(/
+$/, ''));
           if (row.some((v) => v.trim() !== '')) rows.push(row);
           row = [];
           field = '';
@@ -189,7 +190,8 @@
         }
       }
     }
-    row.push(field.replace(/$/, ''));
+    row.push(field.replace(/
+$/, ''));
     if (row.some((v) => v.trim() !== '')) rows.push(row);
     if (!rows.length) return [];
     const headers = rows.shift().map((h) => h.trim());
