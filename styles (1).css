@@ -1,0 +1,1168 @@
+/* ==========================================================================
+   خدمات جيرود (PWA) - نظام التصميم البصري الموحد بأسلوب Apple iOS HIG
+   ========================================================================== */
+
+:root {
+  /* لوحة الألوان الأساسية (Apple System Colors - Light Mode) */
+  --primary: #0E6B47;
+  --primary-soft: rgba(14, 107, 71, 0.10);
+  --water: #007AFF;
+  --water-soft: rgba(0, 122, 255, 0.10);
+  --pharm: #34C759;
+  --pharm-soft: rgba(52, 199, 89, 0.12);
+  --sos: #FF3B30;
+  --sos-soft: rgba(255, 59, 48, 0.10);
+
+  /* الخلفيات والأسطح */
+  --bg: #F2F2F7;
+  --surface: #FFFFFF;
+  --surface-secondary: #F9F9FB;
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(60, 60, 67, 0.12);
+
+  /* النصوص والحدود */
+  --text: #1C1C1E;
+  --muted: #6E6E73;
+  --line: rgba(60, 60, 67, 0.14);
+  --separator: rgba(60, 60, 67, 0.10);
+  --warning: #B25000;
+  --warning-bg: rgba(255, 149, 0, 0.12);
+
+  /* الظلال والأبعاد */
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
+  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.10), 0 2px 6px rgba(0, 0, 0, 0.04);
+  --radius-card: 20px;
+  --radius-control: 14px;
+  --nav-height: 68px;
+
+  font-family: "Cairo", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Tahoma, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* الوضع الليلي (Apple System Colors - Dark Mode) */
+:root[data-theme="dark"] {
+  --primary: #30D158;
+  --primary-soft: rgba(48, 209, 88, 0.15);
+  --water: #0A84FF;
+  --water-soft: rgba(10, 132, 255, 0.16);
+  --pharm: #30D158;
+  --pharm-soft: rgba(48, 209, 88, 0.16);
+  --sos: #FF453A;
+  --sos-soft: rgba(255, 69, 58, 0.16);
+
+  --bg: #000000;
+  --surface: #1C1C1E;
+  --surface-secondary: #2C2C2E;
+  --glass-bg: rgba(28, 28, 30, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.12);
+
+  --text: #FFFFFF;
+  --muted: #98989D;
+  --line: rgba(255, 255, 255, 0.13);
+  --separator: rgba(255, 255, 255, 0.09);
+  --warning: #FF9F0A;
+  --warning-bg: rgba(255, 159, 10, 0.16);
+
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-elevated: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+/* الأساسيات وإعادة الضبط */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: var(--bg);
+  color: var(--text);
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+
+body {
+  padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 28px);
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+a,
+select,
+input {
+  touch-action: manipulation;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: -60px;
+  right: 16px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 12px;
+  z-index: 100;
+  box-shadow: var(--shadow-elevated);
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* ==========================================================================
+   الترويسة العلوية وشريط اختيار الحي (Sticky Translucent Header)
+   ========================================================================== */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 0.5px solid var(--glass-border);
+  padding-top: env(safe-area-inset-top);
+}
+
+.header-inner {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 12px 16px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.brand img {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  object-fit: contain;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  flex-shrink: 0;
+}
+
+.brand h1 {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0;
+  letter-spacing: -0.2px;
+}
+
+.brand p {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 2px 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.icon-button {
+  min-height: 40px;
+  min-width: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 0.5px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease;
+}
+
+.icon-button.round {
+  width: 40px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.icon-button svg {
+  width: 19px;
+  height: 19px;
+  stroke: var(--primary);
+  stroke-width: 1.85;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-button:active {
+  transform: scale(0.93);
+  opacity: 0.8;
+}
+
+#refresh-button.loading svg {
+  animation: spin 0.8s linear infinite;
+}
+
+#refresh-button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+/* شريط اختيار الحي العلوي المدمج (Non-blocking Neighborhood Bar) */
+.nb-bar {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 6px 16px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.nb-bar-info {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  color: var(--muted);
+  min-width: 0;
+}
+
+.nb-bar-info svg {
+  width: 16px;
+  height: 16px;
+  stroke: var(--water);
+  stroke-width: 2;
+  fill: none;
+  flex-shrink: 0;
+}
+
+.nb-bar-info strong {
+  color: var(--text);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chip {
+  min-height: 32px;
+  padding: 4px 13px;
+  border-radius: 999px;
+  border: 0.5px solid rgba(0, 122, 255, 0.25);
+  background: var(--water-soft);
+  color: var(--water);
+  font-size: 12.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.chip:active {
+  transform: scale(0.95);
+}
+
+.status-bar {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 6px 18px 0;
+  color: var(--muted);
+  font-size: 12px;
+  min-height: 18px;
+}
+
+/* ==========================================================================
+   المحتوى الرئيسي والبطاقات (Apple Grouped Inset Cards)
+   ========================================================================== */
+main {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 4px 16px 16px;
+}
+
+.view {
+  display: none;
+}
+
+.view.active {
+  display: block;
+  animation: appleFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes appleFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.section-title {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  margin: 12px 4px 14px;
+  color: var(--text);
+}
+
+.panel {
+  background: var(--surface);
+  border: 0.5px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 18px;
+  margin: 14px 0;
+  box-shadow: var(--shadow-card);
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.panel-heading h3,
+.panel h3 {
+  font-size: 16.5px;
+  font-weight: 700;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+}
+
+.panel-heading h3 svg,
+.panel h3 svg {
+  width: 20px;
+  height: 20px;
+  stroke: var(--primary);
+  stroke-width: 1.9;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* تمييز الأيقونات حسب القسم بهدوء وأناقة */
+#home-water-panel h3 svg,
+#water-view .panel h3 svg {
+  stroke: var(--water);
+}
+
+#home-pharmacy-panel h3 svg,
+#pharmacies-view .panel h3 svg {
+  stroke: var(--pharm);
+}
+
+#home-emergency-panel h3 svg,
+#emergency-view .panel h3 svg {
+  stroke: var(--sos);
+}
+
+.secondary-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 0.5px solid var(--line);
+  background: var(--bg);
+  color: var(--primary);
+  font-size: 12.5px;
+  font-weight: 650;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.secondary-link:active {
+  transform: scale(0.95);
+  opacity: 0.75;
+}
+
+/* ==========================================================================
+   بطاقة المياه والعداد التنازلي وجدول مقارنة جميع الأحياء
+   ========================================================================== */
+.big-time {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--water);
+  letter-spacing: -0.3px;
+  margin: 4px 0 6px;
+}
+
+.water-date {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0 0 8px;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 4px 0;
+}
+
+.warning {
+  color: var(--warning);
+  background: var(--warning-bg);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  margin: 10px 0;
+}
+
+.last-updated {
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* جدول مقارنة جميع أحياء جيرود */
+.water-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 8px;
+  border-radius: 14px;
+  border: 0.5px solid var(--line);
+}
+
+.water-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  font-size: 13.5px;
+}
+
+.water-table th {
+  background: var(--bg);
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 12px;
+  padding: 11px 12px;
+  border-bottom: 0.5px solid var(--line);
+  white-space: nowrap;
+}
+
+.water-table td {
+  padding: 12px;
+  border-bottom: 0.5px solid var(--separator);
+  color: var(--text);
+  vertical-align: middle;
+}
+
+.water-table tr:last-child td {
+  border-bottom: none;
+}
+
+.water-table tr.is-selected-nb {
+  background: var(--water-soft);
+}
+
+.water-table tr.is-selected-nb td:first-child {
+  font-weight: 750;
+  color: var(--water);
+}
+
+/* ==========================================================================
+   بطاقات الصيدليات، شريط الأيام، ومبدل المناوبة (iOS Segmented Control)
+   ========================================================================== */
+.day-switcher {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  padding: 2px 0 10px;
+  margin-bottom: 10px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.day-switcher::-webkit-scrollbar {
+  display: none;
+}
+
+.day-pill {
+  min-height: 40px;
+  flex: 0 0 auto;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 0.5px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 650;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.day-pill.active {
+  background: var(--primary);
+  color: #FFFFFF;
+  border-color: var(--primary);
+}
+
+.day-pill:active {
+  transform: scale(0.95);
+}
+
+/* مبدل المناوبة بأسلوب iOS Segmented Control */
+.shift-switcher {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 13px;
+  background: var(--bg);
+  border: 0.5px solid var(--line);
+  margin-bottom: 12px;
+}
+
+.shift-pill {
+  min-height: 36px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 650;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.shift-pill.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.field {
+  width: 100%;
+  min-height: 44px;
+  border: 0.5px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field:focus {
+  background: var(--surface);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.filter-row {
+  margin-bottom: 14px;
+}
+
+.list {
+  display: grid;
+  gap: 12px;
+}
+
+.item-card {
+  background: var(--surface);
+  border: 0.5px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+}
+
+.item-card h4 {
+  margin: 0 0 5px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.item-card p {
+  margin: 4px 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.pharmacy-time-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--pharm-soft);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.live-badge,
+.next-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.live-badge {
+  color: var(--pharm);
+  background: var(--pharm-soft);
+}
+
+.live-badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-inline-end: 7px;
+  background: var(--pharm);
+}
+
+.next-badge {
+  color: var(--water);
+  background: var(--water-soft);
+}
+
+.item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 0.5px solid var(--separator);
+}
+
+.small-link,
+.secondary-button,
+.primary-button {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 15px;
+  border-radius: 12px;
+  border: 0.5px solid var(--line);
+  font-size: 13.5px;
+  font-weight: 650;
+  background: var(--bg);
+  color: var(--text);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.primary-button {
+  background: var(--primary);
+  color: #FFFFFF;
+  border-color: var(--primary);
+}
+
+.small-link:active,
+.secondary-button:active,
+.primary-button:active {
+  transform: scale(0.96);
+  opacity: 0.85;
+}
+
+/* ==========================================================================
+   أرقام الطوارئ السريعة في الرئيسية
+   ========================================================================== */
+.quick-contacts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.quick-contacts a {
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 0.5px solid rgba(255, 59, 48, 0.22);
+  background: var(--sos-soft);
+  color: var(--sos);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 700;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.quick-contacts a:active {
+  transform: scale(0.96);
+  opacity: 0.8;
+}
+
+/* ==========================================================================
+   الإعدادات وبطاقة تثبيت iOS Safari
+   ========================================================================== */
+.settings-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.settings-panel label {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.ios-install-card {
+  margin-top: 8px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--bg);
+  border: 0.5px solid var(--line);
+  display: grid;
+  gap: 10px;
+}
+
+.ios-install-card[hidden] {
+  display: none;
+}
+
+.ios-install-card h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.ios-install-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   شريط التنقل السفلي (Apple iOS Translucent 5-Tab Bar)
+   ========================================================================== */
+.bottom-nav {
+  position: fixed;
+  z-index: 40;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  min-height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-top: 0.5px solid var(--glass-border);
+}
+
+.nav-item {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 2px;
+  font-size: 10.5px;
+  font-weight: 600;
+  min-width: 0;
+  transition: color 0.18s ease, transform 0.14s ease;
+}
+
+.nav-item span:last-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.nav-item:active {
+  transform: scale(0.92);
+}
+
+.nav-item.active {
+  color: var(--primary);
+  font-weight: 750;
+}
+
+.nav-item[data-nav="water"].active {
+  color: var(--water);
+}
+
+.nav-item[data-nav="pharmacies"].active {
+  color: var(--pharm);
+}
+
+.nav-item[data-nav="emergency"].active {
+  color: var(--sos);
+}
+
+.nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+
+.nav-icon svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ==========================================================================
+   نافذة اختيار الحي السلسة (Apple Bottom Sheet)
+   ========================================================================== */
+.nb-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: fadeBackdrop 0.2s ease;
+}
+
+@keyframes fadeBackdrop {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.nb-card {
+  width: 100%;
+  max-width: 560px;
+  max-height: 82dvh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-top: 0.5px solid var(--line);
+  border-radius: 24px 24px 0 0;
+  padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+  display: grid;
+  gap: 14px;
+  box-shadow: var(--shadow-elevated);
+  animation: sheetSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes sheetSlideUp {
+  from { transform: translateY(36px); opacity: 0.6; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.nb-card h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.nb-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nb-item {
+  min-height: 40px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 0.5px solid rgba(0, 122, 255, 0.25);
+  background: var(--water-soft);
+  color: var(--water);
+  font-size: 13.5px;
+  font-weight: 650;
+  transition: transform 0.15s ease;
+}
+
+.nb-item:active {
+  transform: scale(0.95);
+}
+
+/* ==========================================================================
+   الإعلانات (الحفاظ على البنية والتنسيق النظيف)
+   ========================================================================== */
+.ad-slot:empty {
+  display: none;
+}
+
+.ad-card,
+.ad-placeholder {
+  display: block;
+  background: var(--surface);
+  border: 0.5px solid var(--line);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  margin: 14px 0;
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+}
+
+.ad-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 190px;
+  object-fit: cover;
+}
+
+.ad-content,
+.ad-placeholder {
+  padding: 15px 18px;
+}
+
+.ad-label {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: var(--bg);
+  border: 0.5px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 9px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.ad-content h3,
+.ad-placeholder-title {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 4px;
+  color: var(--text);
+}
+
+.ad-content p,
+.ad-placeholder p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.55;
+}
+
+.ad-placeholder-action {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--primary);
+}
+
+/* ==========================================================================
+   التذييل، شريط التحديث، وحالات التحميل
+   ========================================================================== */
+.app-footer {
+  text-align: center;
+  padding: 16px 16px 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.update-banner {
+  position: fixed;
+  z-index: 50;
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 12px);
+  left: 16px;
+  right: 16px;
+  max-width: 520px;
+  margin: 0 auto;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 0.5px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: var(--shadow-elevated);
+  font-size: 13px;
+  color: var(--text);
+}
+
+.update-banner[hidden] {
+  display: none;
+}
+
+.update-banner button {
+  border: none;
+  background: var(--primary);
+  color: #FFFFFF;
+  border-radius: 10px;
+  padding: 8px 14px;
+  min-height: 36px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.empty-state {
+  padding: 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.skeleton-loader {
+  display: grid;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.skeleton-loader span {
+  display: block;
+  height: 15px;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--muted) 10%, transparent),
+    color-mix(in srgb, var(--muted) 20%, transparent),
+    color-mix(in srgb, var(--muted) 10%, transparent)
+  );
+  background-size: 200% 100%;
+  animation: skeletonMove 1.3s ease-in-out infinite;
+}
+
+.skeleton-loader span:first-child {
+  width: 60%;
+  height: 24px;
+}
+
+.skeleton-loader span:nth-child(2) {
+  width: 88%;
+}
+
+.skeleton-loader span:nth-child(3) {
+  width: 45%;
+}
+
+@keyframes skeletonMove {
+  to { background-position: -200% 0; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ==========================================================================
+   التجاوب مع الشاشات المتوسطة والكبيرة
+   ========================================================================== */
+@media (min-width: 640px) {
+  main {
+    padding: 8px 22px 24px;
+  }
+
+  .view.active#home-view {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 14px;
+  }
+
+  .view.active#home-view > .section-title,
+  .view.active#home-view > #home-ad,
+  .view.active#home-view > #home-emergency-panel,
+  .view.active#home-view > #home-inline-ad {
+    grid-column: 1 / -1;
+  }
+
+  .view.active#home-view > .panel {
+    align-self: stretch;
+  }
+}
+
+@media (min-width: 820px) {
+  .bottom-nav {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(820px, 100%);
+    border-left: 0.5px solid var(--glass-border);
+    border-right: 0.5px solid var(--glass-border);
+    border-radius: 20px 20px 0 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .nav-item {
+    font-size: 9.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
