@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>خدمات جيرود</title>
+  <meta name="description" content="دليل الخدمات اليومية لأهالي مدينة جيرود" />
+  <meta name="theme-color" content="#F4F9F6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="خدمات جيرود" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">انتقل إلى المحتوى</a>
+
+  <header class="app-header">
+    <div class="brand">
+      <img id="app-logo" src="icons/icon.svg" alt="شعار خدمات جيرود" width="44" height="44" />
+      <div>
+        <h1 id="app-name">خدمات جيرود</h1>
+        <p id="welcome-message">دليلك اليومي لخدمات أهل جيرود</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="refresh-button" class="icon-button round" aria-label="تحديث البيانات">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+          <polyline points="21 3 21 9 15 9" />
+        </svg>
+      </button>
+      <button type="button" id="header-theme-toggle" class="icon-button round" aria-label="تفعيل الوضع الليلي">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="nb-bar-wrap">
+    <div class="nb-bar">
+      <span class="nb-label">حيّك:</span>
+      <strong id="home-nb-name" class="nb-value">اختر حيك</strong>
+      <button type="button" class="chip" data-change-nb>تغيير الحي</button>
+    </div>
+  </div>
+
+  <div id="status-bar" class="status-bar" role="status" aria-live="polite"></div>
+
+  <main id="main-content">
+    <!-- 1. الرئيسية (Glanceable Dashboard) -->
+    <section id="home-view" class="view active" aria-labelledby="home-heading">
+      <h2 id="home-heading" class="sr-only">الرئيسية</h2>
+
+      <div id="home-ad" class="ad-slot" aria-hidden="true"></div>
+
+      <!-- بطاقة المياه المختصرة -->
+      <article id="home-water-panel" class="panel">
+        <div class="panel-heading">
+          <h3>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+            </svg>
+            <span>موعد المياه</span>
+          </h3>
+          <button type="button" class="secondary-link" data-nav="water">التفاصيل الكاملة</button>
+        </div>
+        <div id="home-water" class="compact-info">
+          <div class="skeleton-loader" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </article>
+
+      <!-- بطاقة الصيدلية المناوبة المختصرة (بدون زر اتصال) -->
+      <article id="home-pharmacy-panel" class="panel">
+        <div class="panel-heading">
+          <h3>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="4" />
+              <path d="M12 8v8M8 12h8" />
+            </svg>
+            <span>الصيدليات المناوبة</span>
+          </h3>
+          <button type="button" class="secondary-link" data-nav="pharmacies">عرض الجدول الكامل</button>
+        </div>
+        <div id="home-pharmacies" class="list">
+          <div class="skeleton-loader" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </article>
+
+      <div id="home-inline-ad" class="ad-slot" aria-hidden="true"></div>
+
+      <!-- بطاقة أرقام مهمة المختصرة (أهم 4 أرقام + زر عرض الكل) -->
+      <article id="home-emergency-panel" class="panel">
+        <div class="panel-heading">
+          <h3>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+            <span>أرقام مهمة</span>
+          </h3>
+          <button type="button" class="secondary-link" data-nav="emergency">عرض الكل</button>
+        </div>
+        <div id="home-emergency" class="quick-contacts">
+          <div class="skeleton-loader" aria-hidden="true">
+            <span></span><span></span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 2. المياه (المستكشف الكامل + جدول مقارنة جميع الأحياء) -->
+    <section id="water-view" class="view" aria-labelledby="water-heading">
+      <h2 id="water-heading" class="section-title">المياه</h2>
+
+      <article class="panel">
+        <div class="nb-row">
+          <span class="muted">الحي المختار:</span>
+          <strong id="water-nb-name">اختر حيك</strong>
+          <button type="button" class="chip" data-change-nb>تغيير الحي</button>
+        </div>
+        <div id="water-detail" class="compact-info">
+          <div class="skeleton-loader" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </article>
+
+      <div id="water-ad" class="ad-slot" aria-hidden="true"></div>
+
+      <article class="panel">
+        <div class="panel-heading">
+          <h3>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18M3 12h18M3 18h18" />
+            </svg>
+            <span>مواعيد المياه لجميع الأحياء</span>
+          </h3>
+        </div>
+        <div id="water-all-neighborhoods" class="water-table-wrap"></div>
+      </article>
+    </section>
+
+    <!-- 3. الصيدليات (الجدول والبحث والمشاركة النصية) -->
+    <section id="pharmacies-view" class="view" aria-labelledby="pharmacies-heading">
+      <h2 id="pharmacies-heading" class="section-title">الصيدليات</h2>
+
+      <div class="panel">
+        <div id="pharmacy-controls"></div>
+        <div class="filter-row" style="margin-top: 12px;">
+          <input
+            type="search"
+            id="pharmacy-search"
+            class="field"
+            placeholder="ابحث عن صيدلية أو حي أو عنوان..."
+            aria-label="ابحث عن صيدلية"
+            autocomplete="off"
+          />
+        </div>
+      </div>
+
+      <div id="pharmacy-ad" class="ad-slot" aria-hidden="true"></div>
+
+      <div id="pharmacy-list" class="list">
+        <div class="skeleton-loader" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. أرقام مهمة (الطوارئ والخدمات كاملة) -->
+    <section id="emergency-view" class="view" aria-labelledby="emergency-heading">
+      <h2 id="emergency-heading" class="section-title">أرقام مهمة</h2>
+
+      <div class="emergency-search">
+        <input
+          type="search"
+          id="emergency-search"
+          class="field"
+          placeholder="ابحث عن جهة أو خدمة"
+          aria-label="ابحث عن جهة أو خدمة"
+          autocomplete="off"
+        />
+      </div>
+
+      <div id="emergency-list" class="list">
+        <div class="skeleton-loader" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. الإعدادات وحول التطبيق -->
+    <section id="settings-view" class="view" aria-labelledby="settings-heading">
+      <h2 id="settings-heading" class="section-title">الإعدادات</h2>
+
+      <article class="panel settings-panel">
+        <div class="nb-row">
+          <span class="muted">الحي المختار:</span>
+          <strong id="settings-nb-name">اختر حيك</strong>
+          <button type="button" class="chip" data-change-nb>تغيير الحي</button>
+        </div>
+
+        <label for="theme-select">المظهر</label>
+        <select id="theme-select" class="field">
+          <option value="light">فاتح</option>
+          <option value="dark">داكن</option>
+          <option value="system">حسب الجهاز</option>
+        </select>
+
+        <button type="button" id="install-settings" class="primary-button">إضافة التطبيق للشاشة الرئيسية</button>
+        <button type="button" id="clear-cache" class="secondary-button">تحديث وإصلاح البيانات</button>
+      </article>
+
+      <!-- بطاقة تعليمات التثبيت الأنيقة لمستخدمي iOS Safari -->
+      <article id="ios-install-card" class="panel" hidden>
+        <div class="panel-heading">
+          <h3>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+              <polyline points="16 6 12 2 8 6" />
+              <line x1="12" y1="2" x2="12" y2="15" />
+            </svg>
+            <span>تثبيت التطبيق على iPhone و iPad</span>
+          </h3>
+        </div>
+        <p class="muted">للوصول السريع من الشاشة الرئيسية: اضغط على زر المشاركة في Safari ثم اختر «إضافة إلى الشاشة الرئيسية».</p>
+        <button type="button" id="ios-install-close" class="secondary-button">إغلاق</button>
+      </article>
+
+      <!-- قسم الإعلانات (محفوظ في DOM كما هو مطلوب في القيود) -->
+      <div id="ads-subview" hidden>
+        <h3>الإعلانات</h3>
+        <div id="ads-list" class="list"></div>
+      </div>
+
+      <article class="panel">
+        <div class="panel-heading">
+          <h3>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
+            </svg>
+            <span>حول التطبيق</span>
+          </h3>
+        </div>
+        <p class="muted">دليل خدمي بسيط يجمع مواعيد المياه، الصيدليات المناوبة، وأهم الأرقام لأهالي مدينة جيرود.</p>
+        <p class="muted">نحرص على تحديث البيانات باستمرار، ويُرجى التأكد مباشرة في الحالات الطارئة.</p>
+        <p class="muted"><strong>برمجة وتطوير هيثم البوشي</strong></p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div id="footer-ad" class="ad-slot" aria-hidden="true"></div>
+    <p id="footer-status">لم يتم تحديث البيانات بعد</p>
+  </footer>
+
+  <!-- شريط التبويبات السفلي (5 تبويبات بأسلوب Apple iOS) -->
+  <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+    <button type="button" class="nav-item active" data-nav="home">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z" />
+        </svg>
+      </span>
+      <span>الرئيسية</span>
+    </button>
+
+    <button type="button" class="nav-item" data-nav="water">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+        </svg>
+      </span>
+      <span>المياه</span>
+    </button>
+
+    <button type="button" class="nav-item" data-nav="pharmacies">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="4" />
+          <path d="M12 8v8M8 12h8" />
+        </svg>
+      </span>
+      <span>الصيدليات</span>
+    </button>
+
+    <button type="button" class="nav-item" data-nav="emergency">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+        </svg>
+      </span>
+      <span>أرقام مهمة</span>
+    </button>
+
+    <button type="button" class="nav-item" data-nav="settings">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </span>
+      <span>الإعدادات</span>
+    </button>
+  </nav>
+
+  <div id="update-banner" class="update-banner" hidden>
+    <span>تتوفر نسخة محدّثة من التطبيق</span>
+    <button type="button" id="update-button">تحديث الآن</button>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
